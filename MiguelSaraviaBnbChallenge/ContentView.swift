@@ -1,21 +1,41 @@
-//
-//  ContentView.swift
-//  MiguelSaraviaBnbChallenge
-//
-//  Created by Miguel Angel Saravia Belmonte on 8/10/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @State private var coordinator = AppCoordinator()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack(path: $coordinator.path) {
+            DataEntryView(
+                onContinue: coordinator.handleDataEntryCompleted,
+                onBack: nil,
+                onHome: coordinator.popToRoot
+            )
+            .navigationBarBackButtonHidden(true)
+            .navigationDestination(for: AppRoute.self) { route in
+                destination(for: route)
+                    .navigationBarBackButtonHidden(true)
+            }
         }
-        .padding()
+        .tint(Theme.Colors.brand)
+    }
+
+    @ViewBuilder
+    private func destination(for route: AppRoute) -> some View {
+        switch route {
+        case .locationPrompt:
+            LocationPromptView(
+                locationService: coordinator.locationService,
+                onAuthorized: coordinator.handleLocationAuthorized,
+                onBack: coordinator.popBack,
+                onHome: coordinator.popToRoot
+            )
+        case .authentication:
+            AuthenticationView(
+                onNext: {},
+                onBack: coordinator.popBack,
+                onHome: coordinator.popToRoot
+            )
+        }
     }
 }
 
